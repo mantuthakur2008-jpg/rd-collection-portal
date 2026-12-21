@@ -1,0 +1,13 @@
+{
+  "name": "rd-collection-portal",
+  "version": "1.0.0",
+  "description": "ROYAL FINANCE SERVICE - Post Office RD Collection Management System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}

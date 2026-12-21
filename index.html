@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RD COLLECTION — ROYAL FINANCE SERVICE</title>
+  <style>
+    :root {
+      --maroon: #8B1D1D;
+      --maroon-dark: #6E1414;
+      --gold: #F2B729;
+      --gold-light: #FFF3D1;
+      --cream: #FDF8ED;
+      --white: #FFFFFF;
+      --text: #2B2B2B;
+      --muted: #7A6A58;
+      --green: #1F8A4C;
+      --red: #D93025;
+      --border: #EADBC4;
+      --shadow: 0 4px 16px rgba(139, 29, 29, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    button { cursor: pointer; font-weight: 600; border: none; border-radius: 8px; transition: 0.2s; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: var(--white);
+      color: var(--text);
+      margin-top: 4px;
+    }
+    label { font-size: 13px; font-weight: 600; color: var(--maroon-dark); display: block; margin-top: 10px; }
+
+    /* ---------- LOGIN SCREEN ---------- */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #FFF8E7 0%, #FDF8ED 60%, #F4E6CE 100%);
+    }
+    .login-card {
+      background: var(--white);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--border);
+      text-align: center;
+    }
+    .brand-logo { width: 140px; height: 140px; margin: 0 auto 8px; display: block; }
+    .brand-title { font-size: 26px; font-weight: 800; color: var(--maroon); letter-spacing: 1px; }
+    .brand-hindi { font-size: 18px; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .brand-tagline { font-size: 13px; color: #8A6D1D; margin: 6px 0 16px; font-weight: 600; }
+    .agency-badge {
+      background: var(--gold-light);
+      color: var(--maroon-dark);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      border: 1px solid #E5C26B;
+    }
+    .btn-primary {
+      background: var(--maroon);
+      color: var(--white);
+      padding: 12px 16px;
+      width: 100%;
+      font-size: 15px;
+      margin-top: 16px;
+    }
+    .btn-primary:hover { background: var(--maroon-dark); }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--maroon-dark);
+      padding: 10px 16px;
+      font-size: 14px;
+    }
+    .btn-gold:hover { background: #E0A61B; }
+    .btn-danger { background: var(--red); color: white; padding: 8px 12px; font-size: 13px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .error-msg { color: var(--red); font-size: 13px; margin-top: 10px; font-weight: 600; }
+
+    /* ---------- MAIN APP ---------- */
+    #appScreen { display: none; }
+    .topbar {
+      background: var(--maroon);
+      color: var(--white);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-logo { width: 38px; height: 38px; border-radius: 50%; background: var(--white); padding: 3px; }
+    .topbar-title { font-size: 16px; font-weight: 800; line-height: 1.1; }
+    .topbar-sub { font-size: 11px; color: var(--gold); font-weight: 600; }
+    .role-chip {
+      background: var(--gold);
+      color: var(--maroon-dark);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .logout-btn {
+      background: rgba(255,255,255,0.18);
+      color: white;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 62px);
+    }
+    .sidebar {
+      width: 230px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover { background: var(--gold-light); }
+    .nav-item.active { background: var(--maroon); color: var(--white); }
+
+    .main-content {
+      flex: 1;
+      padding: 18px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .section-title { font-size: 20px; font-weight: 800; color: var(--maroon); }
+
+    /* ---------- CARDS & GRID ---------- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 22px; font-weight: 800; color: var(--maroon); margin-top: 4px; }
+    .stat-value.gold { color: #B57C00; }
+    .stat-value.green { color: var(--green); }
+    .stat-value.red { color: var(--red); }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--gold-light); color: var(--maroon-dark); font-weight: 700; }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-green { background: #E3F6EA; color: var(--green); }
+    .badge-red { background: #FCE8E6; color: var(--red); }
+    .badge-gold { background: var(--gold-light); color: #8A5A00; }
+
+    /* ---------- MODAL ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--white);
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    }
+    .modal-title { font-size: 18px; font-weight: 800; color: var(--maroon); margin-bottom: 8px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+    .btn-secondary { background: #EFE6D5; color: var(--text); padding: 10px 14px; }
+
+    .receipt-box {
+      border: 2px dashed var(--maroon);
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--cream);
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .print-btn { background: var(--green); color: white; padding: 8px 14px; margin-top: 10px; }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 8px;
+      }
+      .nav-item { white-space: nowrap; padding: 8px 12px; font-size: 13px; }
+      .form-row { grid-template-columns: 1fr; }
+      .main-content { padding: 12px; }
+    }
+    @media print {
+      .topbar, .sidebar, .no-print { display: none !important; }
+      body { background: white; }
+      .card { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="loginScreen">
+  <div class="login-card">
+    <svg class="brand-logo" viewBox="0 0 260 240" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="130" cy="105" r="92" fill="none" stroke="#8B1D1D" stroke-width="10" stroke-dasharray="510 70" stroke-linecap="round"/>
+      <polygon points="178,22 196,36 172,45" fill="#8B1D1D"/>
+      <circle cx="130" cy="105" r="68" fill="#8B1D1D"/>
+      <circle cx="130" cy="82" r="26" fill="#F2B729" stroke="#FFF3D1" stroke-width="3"/>
+      <text x="130" y="92" text-anchor="middle" font-size="30" font-weight="800" fill="#8B1D1D">₹</text>
+      <rect x="88" y="108" width="84" height="48" rx="4" fill="#FDF8ED"/>
+      <path d="M88 108 L130 138 L172 108" fill="none" stroke="#8B1D1D" stroke-width="4"/>
+      <path d="M88 156 L118 130 M172 156 L142 130" stroke="#8B1D1D" stroke-width="3"/>
+      <circle cx="42" cy="105" r="5" fill="#F2B729"/>
+      <circle cx="218" cy="105" r="5" fill="#F2B729"/>
+      <circle cx="58" cy="58" r="4.5" fill="#F2B729"/>
+      <circle cx="202" cy="58" r="4.5" fill="#F2B729"/>
+      <circle cx="68" cy="158" r="4.5" fill="#F2B729"/>
+      <circle cx="192" cy="158" r="4.5" fill="#F2B729"/>
+    </svg>
+    <div class="brand-title">RD COLLECTION</div>
+    <div class="brand-hindi">डाक घर बचत सेवा</div>
+    <div class="brand-tagline">— हर महीने बचत, सुरक्षित भविष्य —</div>
+    <div class="agency-badge">ROYAL FINANCE SERVICE • Owner: Poonam Kumari</div>
+
+    <form id="loginForm" style="text-align:left;">
+      <label>Username</label>
+      <input type="text" id="loginUsername" placeholder="Username दर्ज करें" required />
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Password दर्ज करें" required />
+      <button type="submit" class="btn-primary">लॉगिन करें</button>
+      <div id="loginError" class="error-msg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MAIN APP ================= -->
+<div id="appScreen">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#8B1D1D;">₹</div>
+      <div>
+        <div class="topbar-title">RD COLLECTION</div>
+        <div class="topbar-sub" id="topbarAgency">ROYAL FINANCE SERVICE</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="role-chip" id="roleChip">ADMIN</span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebarNav"></aside>
+    <main class="main-content" id="mainContent"></main>
+  </div>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+  let token = localStorage.getItem('rfs_token') || '';
+  let currentUser = JSON.parse(localStorage.getItem('rfs_user') || 'null');
+  let currentTab = 'dashboard';
+  let cachedCustomers = [];
+
+  async function api(url, options = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    const res = await fetch(url, { ...options, headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'कुछ गलत हुआ');
+    return data;
+  }
+
+  function fmt(n) {
+    return '₹' + Number(n || 0).toLocaleString('en-IN');
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('loginError');
+    errEl.textContent = '';
+    try {
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+      const data = await api('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username, password })
+      });
+      token = data.token;
+      currentUser = data.user;
+      localStorage.setItem('rfs_token', token);
+      localStorage.setItem('rfs_user', JSON.stringify(currentUser));
+      showApp();
+    } catch (err) {
+      errEl.textContent = err.message;
+    }
+  });
+
+  async function logout() {
+    try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+    token = '';
+    currentUser = null;
+    localStorage.removeItem('rfs_token');
+    localStorage.removeItem('rfs_user');
+    document.getElementById('appScreen').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+
+  function showApp() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    document.getElementById('roleChip').textContent = currentUser.role === 'admin' ? 'ADMIN (मालिक)' : 'EMPLOYEE (' + currentUser.full_name + ')';
+    renderSidebar();
+    switchTab('dashboard');
+  }
+
+  function renderSidebar() {
+    const isAdmin = currentUser.role === 'admin';
+    const items = [
+      { id: 'dashboard', label: '🏠 डैशबोर्ड' },
+      { id: 'customers', label: '👥 ग्राहक' },
+      { id: 'collection', label: '💰 कलेक्शन एंट्री' },
+      { id: 'daily', label: '📅 दैनिक हिसाब' },
+      { id: 'monthly', label: '📆 मासिक हिसाब' },
+      { id: 'yearly', label: '📊 सालाना हिसाब' },
+      { id: 'outstanding', label: '⚠️ बकाया सूची' }
+    ];
+    if (isAdmin) {
+      items.push({ id: 'employees', label: '👨‍💼 कर्मचारी' });
+      items.push({ id: 'settings', label: '⚙️ सेटिंग्स व SMS' });
+    }
+    document.getElementById('sidebarNav').innerHTML = items.map(it =>
+      `<button class="nav-item ${currentTab === it.id ? 'active' : ''}" onclick="switchTab('${it.id}')">${it.label}</button>`
+    ).join('');
+  }
+
+  async function switchTab(tab) {
+    currentTab = tab;
+    renderSidebar();
+    const el = document.getElementById('mainContent');
+    el.innerHTML = '<div class="card">लोड हो रहा है...</div>';
+    try {
+      if (tab === 'dashboard') await renderDashboard();
+      else if (tab === 'customers') await renderCustomers();
+      else if (tab === 'collection') await renderCollectionPage();
+      else if (tab === 'daily') await renderDaily();
+      else if (tab === 'monthly') await renderMonthly();
+      else if (tab === 'yearly') await renderYearly();
+      else if (tab === 'outstanding') await renderOutstanding();
+      else if (tab === 'employees') await renderEmployees();
+      else if (tab === 'settings') await renderSettings();
+    } catch (err) {
+      el.innerHTML = `<div class="card" style="color:red;font-weight:700;">${err.message}</div>`;
+    }
+  }
+
+  async function renderDashboard() {
+    const data = await api('/api/dashboard');
+    document.getElementById('mainContent').innerHTML = `
+      <div class="section-header">
+        <div class="section-title">डैशबोर्ड — नमस्ते, ${currentUser.full_name}</div>
+        <button class="btn-gold" onclick="switchTab('collection')">+ नया कलेक्शन</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">कुल ग्राहक</div><div class="stat-value">${data.totalCustomers}</div></div>
+        <div class="stat-card"><div class="stat-label">आज का कलेक्शन</div><div class="stat-value green">${fmt(data.todayCollection)}</div></div>
+        <div class="stat-card"><div class="stat-label">इस महीने कलेक्शन</div><div class="stat-value gold">${fmt(data.monthCollection)}</div></div>
+        <div class="stat-card"><div class="stat-label">कुल बकाया</div><div class="stat-value red">${fmt(data.totalBakaya)}</div></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="font-size:16px;margin-bottom:10px;">हाल की कलेक्शन एंट्री</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>रसीद नं.</th><th>ग्राहक</th><th>महीना</th><th>राशि</th><th>माध्यम</th><th>तारीख</th></tr></thead>
+            <tbody>
+              ${data.recentCollections.map(c => `
+                <tr>
+                  <td>${c.receipt_no}</td>
+                  <td>${c.customer_name}</td>
+                  <td>${c.month_year}</td>
+                  <td><b>${fmt(c.amount)}</b></td>
+                  <td>${c.payment_mode.toUpperCase()}</td>
+                  <td>${c.collection_date}</td>
+                </tr>
+              `).join('') || '<tr><td colspan="6">कोई एंट्री नहीं</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  async function renderCustomers() {
+    cachedCustomers = await api('/api/customers');
+    document.getElementById('mainContent').innerHTML = `
+      <div class="section-header">
+        <div class="section-title">ग्राहक सूची (${cachedCustomers.length})</div>
+        <button class="btn-primary" style="width:auto;" onclick="openCustomerModal()">+ नया ग्राहक जोड़ें</button>
+      </div>
+      <div class="card">
+        <input type="text" id="custSearch" placeholder="नाम, फोन या कोड से खोजें..." oninput="filterCustomers()" />
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>कोड</th><th>नाम</th><th>फोन</th><th>मासिक किस्त</th><th>अवधि</th>
+              <th>जमा</th><th>बकाया</th><th>स्टेटस</th><th>कार्य</th>
+            </tr>
+          </thead>
+          <tbody id="customerTableBody"></tbody>
+        </table>
+      </div>
+    `;
+    filterCustomers();
+  }
+
+  function filterCustomers() {
+    const q = (document.getElementById('custSearch')?.value || '').toLowerCase();
+    const list = cachedCustomers.filter(c =>
+      c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.customer_code.toLowerCase().includes(q)
+    );
+    document.getElementById('customerTableBody').innerHTML = list.map(c => `
+      <tr>
+        <td><b>${c.customer_code}</b></td>
+        <td>${c.name}</td>
+        <td>${c.phone}</td>
+        <td>${fmt(c.monthly_kist)}</td>
+        <td>${c.tenure_months} माह</td>
+        <td style="color:#1F8A4C;font-weight:700;">${fmt(c.total_paid)}</td>
+        <td style="color:${c.bakaya > 0 ? '#D93025' : '#1F8A4C'};font-weight:700;">${fmt(c.bakaya)}</td>
+        <td><span class="badge ${c.bakaya > 0 ? 'badge-red' : 'badge-green'}">${c.bakaya > 0 ? 'बकाया' : 'पूर्ण'}</span></td>
+        <td>
+          <button class="btn-gold btn-sm" onclick="viewLedger(${c.id})">खाता</button>
+          <button class="btn-gold btn-sm" onclick="openCustomerModal(${c.id})">एडिट</button>
+          ${currentUser.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="deleteCustomer(${c.id})">डिलीट</button>` : ''}
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="9">कोई ग्राहक नहीं मिला</td></tr>';
+  }
+
+  function openCustomerModal(id = null) {
+    const c = id ? cachedCustomers.find(x => x.id === id) : null;
+    openModal(`
+      <div class="modal-title">${c ? 'ग्राहक एडिट करें' : 'नया ग्राहक जोड़ें'}</div>
+      <form id="customerForm">
+        <label>ग्राहक का नाम *</label>
+        <input type="text" id="cName" value="${c ? c.name : ''}" required />
+        <div class="form-row">
+          <div><label>मोबाइल नंबर *</label><input type="text" id="cPhone" value="${c ? c.phone : ''}" required /></div>
+          <div><label>मासिक किस्त (₹) *</label><input type="number" id="cKist" value="${c ? c.monthly_kist : 500}" required /></div>
+        </div>
+        <div class="form-row">
+          <div><label>कुल RD राशि (₹)</label><input type="number" id="cRdAmount" value="${c ? c.rd_amount : ''}" placeholder="ऑटो कैलकुलेट होगा" /></div>
+          <div><label>अवधि (महीने) *</label><input type="number" id="cTenure" value="${c ? c.tenure_months : 60}" required /></div>
+        </div>
+        <div class="form-row">
+          <div><label>शुरू तारीख *</label><input type="date" id="cStart" value="${c ? c.start_date : new Date().toISOString().split('T')[0]}" required /></div>
+          <div><label>मैच्योरिटी तारीख</label><input type="date" id="cMaturity" value="${c ? c.maturity_date : ''}" /></div>
+        </div>
+        <label>पता</label>
+        <textarea id="cAddress" rows="2">${c ? c.address : ''}</textarea>
+        ${currentUser.role === 'admin' && c ? `
+          <label>स्टेटस</label>
+          <select id="cStatus">
+            <option value="active" ${c.status === 'active' ? 'selected' : ''}>Active</option>
+            <option value="closed" ${c.status === 'closed' ? 'selected' : ''}>Closed</option>
+          </select>
+        ` : ''}
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal()">रद्द करें</button>
+          <button type="submit" class="btn-primary" style="width:auto;margin-top:0;">सेव करें</button>
+        </div>
+      </form>
+    `);
+
+    document.getElementById('customerForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('cName').value,
+        phone: document.getElementById('cPhone').value,
+        monthly_kist: Number(document.getElementById('cKist').value),
+        rd_amount: Number(document.getElementById('cRdAmount').value) || undefined,
+        tenure_months: Number(document.getElementById('cTenure').value),
+        start_date: document.getElementById('cStart').value,
+        maturity_date: document.getElementById('cMaturity').value || undefined,
+        address: document.getElementById('cAddress').value
+      };
+      if (document.getElementById('cStatus')) payload.status = document.getElementById('cStatus').value;
+
+      try {
+        if (c) {
+          await api('/api/customers/' + c.id, { method: 'PUT', body: JSON.stringify(payload) });
+        } else {
+          await api('/api/customers', { method: 'POST', body: JSON.stringify(payload) });
+        }
+        closeModal();
+        switchTab('customers');
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+  }
+
+  async function deleteCustomer(id) {
+    if (!confirm('क्या आप इस ग्राहक और इसकी सभी कलेक्शन एंट्री डिलीट करना चाहते हैं?')) return;
+    await api('/api/customers/' + id, { method: 'DELETE' });
+    switchTab('customers');
+  }
+
+  async function viewLedger(id) {
+    const data = await api('/api/customers/' + id + '/ledger');
+    const c = data.customer;
+    openModal(`
+      <div class="modal-title">${c.name} (${c.customer_code}) — खाता विवरण</div>
+      <div class="receipt-box">
+        <div><b>फोन:</b> ${c.phone} | <b>मासिक किस्त:</b> ${fmt(c.monthly_kist)}</div>
+        <div><b>शुरू:</b> ${c.start_date} | <b>अवधि:</b> ${c.tenure_months} माह | <b>मैच्योरिटी:</b> ${c.maturity_date}</div>
+        <div><b>कुल जमा:</b> ${fmt(c.total_paid)} | <b>बकाया:</b> ${fmt(c.bakaya)}</div>
+      </div>
+      <div class="table-wrap" style="margin-top:12px;max-height:300px;overflow-y:auto;">
+        <table>
+          <thead><tr><th>महीना</th><th>देय</th><th>जमा</th><th>रसीद</th><th>स्थिति</th></tr></thead>
+          <tbody>
+            ${data.ledger.map(l => `
+              <tr>
+                <td>${l.month_year}</td>
+                <td>${fmt(l.due)}</td>
+                <td>${fmt(l.paid)}</td>
+                <td>${l.receipt_no}</td>
+                <td><span class="badge ${l.status === 'PAID' ? 'badge-green' : 'badge-red'}">${l.status}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">बंद करें</button>
+      </div>
+    `);
+  }
+
+  async function renderCollectionPage() {
+    const custs = await api('/api/customers');
+    cachedCustomers = custs;
+    document.getElementById('mainContent').innerHTML = `
+      <div class="section-header">
+        <div class="section-title">कलेक्शन एंट्री</div>
+      </div>
+      <div class="card" style="max-width:600px;">
+        <label>ग्राहक चुनें *</label>
+        <select id="colCustomer" onchange="onSelectColCustomer()">
+          <option value="">-- ग्राहक चुनें --</option>
+          ${custs.map(c => `<option value="${c.id}">${c.customer_code} — ${c.name} (${c.phone})</option>`).join('')}
+        </select>
+        <div id="custSummary" class="receipt-box" style="display:none;"></div>
+        <div class="form-row">
+          <div>
+            <label>किस्त का महीना *</label>
+            <select id="colMonth"></select>
+          </div>
+          <div>
+            <label>जमा राशि (₹) *</label>
+            <input type="number" id="colAmount" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>भुगतान माध्यम</label>
+            <select id="colMode">
+              <option value="cash">Cash (नकद)</option>
+              <option value="upi">UPI</option>
+              <option value="cheque">Cheque</option>
+              <option value="bank">Bank</option>
+            </select>
+          </div>
+          <div>
+            <label>कलेक्शन तारीख</label>
+            <input type="date" id="colDate" value="${new Date().toISOString().split('T')[0]}" />
+          </div>
+        </div>
+        <label>नोट (Optional)</label>
+        <input type="text" id="colNotes" placeholder="कोई टिप्पणी..." />
+        <button class="btn-primary" onclick="submitCollection()">कलेक्शन सेव करें</button>
+        <div id="colResult"></div>
+      </div>
+    `;
+  }
+
+  function onSelectColCustomer() {
+    const id = Number(document.getElementById('colCustomer').value);
+    const c = cachedCustomers.find(x => x.id === id);
+    const sumBox = document.getElementById('custSummary');
+    const monthSel = document.getElementById('colMonth');
+    const amtInput = document.getElementById('colAmount');
+    if (!c) { sumBox.style.display = 'none'; monthSel.innerHTML = ''; return; }
+
+    sumBox.style.display = 'block';
+    sumBox.innerHTML = `
+      <b>${c.name}</b> (${c.customer_code})<br>
+      मासिक किस्त: <b>${fmt(c.monthly_kist)}</b> | कुल जमा: <b>${fmt(c.total_paid)}</b><br>
+      बकाया: <b style="color:#D93025;">${fmt(c.bakaya)}</b> | देय महीने: ${c.months_due}/${c.tenure_months}
+    `;
+    amtInput.value = c.monthly_kist;
+
+    const [sy, sm] = c.start_date.split('-').map(Number);
+    let opts = '';
+    for (let i = 0; i < c.tenure_months; i++) {
+      const d = new Date(sy, sm - 1 + i, 1);
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const isPaid = c.paid_months.includes(ym);
+      opts += `<option value="${ym}">${ym} ${isPaid ? '✅ (जमा)' : '⏳ (बकाया)'}</option>`;
+    }
+    monthSel.innerHTML = opts;
+    const firstUnpaid = [...monthSel.options].find(o => o.text.includes('बकाया'));
+    if (firstUnpaid) monthSel.value = firstUnpaid.value;
+  }
+
+  async function submitCollection() {
+    const resBox = document.getElementById('colResult');
+    resBox.innerHTML = '';
+    try {
+      const entry = await api('/api/collections', {
+        method: 'POST',
+        body: JSON.stringify({
+          customer_id: Number(document.getElementById('colCustomer').value),
+          month_year: document.getElementById('colMonth').value,
+          amount: Number(document.getElementById('colAmount').value),
+          payment_mode: document.getElementById('colMode').value,
+          collection_date: document.getElementById('colDate').value,
+          notes: document.getElementById('colNotes').value
+        })
+      });
+      resBox.innerHTML = `
+        <div class="receipt-box">
+          <div style="font-weight:800;color:#8B1D1D;">✅ कलेक्शन सेव हो गया!</div>
+          <div><b>रसीद नं:</b> ${entry.receipt_no}</div>
+          <div><b>ग्राहक:</b> ${entry.customer_name} (${entry.customer_code})</div>
+          <div><b>महीना:</b> ${entry.month_year} | <b>राशि:</b> ${fmt(entry.amount)}</div>
+          <div><b>माध्यम:</b> ${entry.payment_mode.toUpperCase()} | <b>तारीख:</b> ${entry.collection_date}</div>
+          <div style="font-size:12px;color:#1F8A4C;margin-top:6px;">📱 SMS भेजा गया: ${entry.customer_phone}</div>
+          <button class="print-btn" onclick="window.print()">🖨️ रसीद प्रिंट करें</button>
+        </div>
+      `;
+      onSelectColCustomer();
+    } catch (err) {
+      resBox.innerHTML = `<div class="error-msg">${err.message}</div>`;
+    }
+  }
+
+  async function renderDaily() {
+    const today = new Date().toISOString().split('T')[0];
+    const data = await api('/api/reports/daily?date=' + today);
+    document.getElementById('mainContent').innerHTML = `
+      <div class="section-header">
+        <div class="section-title">दैनिक हिसाब — ${data.date}</div>
+        <input type="date" id="dailyDate" value="${today}" style="width:auto;" onchange="loadDailyDate(this.value)" />
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">कुल कलेक्शन</div><div class="stat-value green">${fmt(data.total)}</div></div>
+        <div class="stat-card"><div class="stat-label">कुल एंट्री</div><div class="stat-value">${data.count}</div></div>
+        <div class="stat-card"><div class="stat-label">Cash</div><div class="stat-value gold">${fmt(data.byMode.cash)}</div></div>
+        <div class="stat-card"><div class="stat-label">UPI</div><div class="stat-value gold">${fmt(data.byMode.upi)}</div></div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>रसीद</th><th>ग्राहक</th><th>महीना</th><th>राशि</th><th>माध्यम</th><th>कर्मचारी</th></tr></thead>
+          <tbody>
+            ${data.collections.map(c => `
+              <tr><td>${c.receipt_no}</td><td>${c.customer_name}</td><td>${c.month_year}</td><td><b>${fmt(c.amount)}</b></td><td>${c.payment_mode.toUpperCase()}</td><td>${c.employee_name}</td></tr>
+            `).join('') || '<tr><td colspan="6">इस दिन कोई कलेक्शन नहीं</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function loadDailyDate(date) {
+    await switchTab('daily');
+    setTimeout(() => { document.getElementById('dailyDate').value = date; }, 50);
+  }
+
+  async function renderMonthly() {
+    const month = new Date().toISOString().slice(0, 7);
+    const data = await api('/api/reports/monthly?month=' + month);
+    document.getElementById('mainContent').innerHTML = `
+      <div class="section-header">
+        <div class="section-title">मासिक हिसाब — ${data.month}</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">महीने का कुल कलेक्शन</div><div class="stat-value green">${fmt(data.total)}</div></div>
+        <div class="stat-card"><div class="stat-label">कुल एंट्री</div><div class="stat-value">${data.count}</div></div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>ग्राहक कोड</th><th>ग्राहक नाम</th><th>महीने में जमा</th></tr></thead>
+          <tbody>
+            ${data.customerSummary.map(c => `<tr><td>${c.code}</td><td>${c.name}</td><td><b>${fmt(c.total)}</b></td></tr>`).join('') || '<tr><td colspan="3">कोई डेटा नहीं</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function renderYearly() {
+    const year = String(new Date().getFullYear());
+    const data = await api('/api/reports/yearly?year=' + year);
+    document.getElementById('mainContent').innerHTML = `
+      <div class="section-header">
+        <div class="section-title">सालाना हिसाब — ${data.year}</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">साल का कुल कलेक्शन</div><div class="stat-value green">${fmt(data.total)}</div></div>
+        <div class="stat-card"><div class="stat-label">कुल एंट्री</div><div class="stat-value">${data.count}</div></div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>महीना</th><th>कलेक्शन</th></tr></thead>
+          <tbody>
+            ${Object.entries(data.monthWise).map(([m, amt]) => `<tr><td>${m}</td><td><b>${fmt(amt)}</b></td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function renderOutstanding() {
+    const list = await api('/api/reports/outstanding');
+    document.getElementById('mainContent').innerHTML = `
+      <div class="section-header">
+        <div class="section-title">बकाया ग्राहक सूची (${list.length})</div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>कोड</th><th>नाम</th><th>फोन</th><th>मासिक किस्त</th><th>कुल देय</th><th>जमा</th><th>बकाया</th></tr></thead>
+          <tbody>
+            ${list.map(c => `
+              <tr>
+                <td>${c.customer_code}</td><td>${c.name}</td><td>${c.phone}</td>
+                <td>${fmt(c.monthly_kist)}</td><td>${fmt(c.total_due)}</td>
+                <td>${fmt(c.total_paid)}</td>
+                <td style="color:#D93025;font-weight:800;">${fmt(c.bakaya)}</td>
+              </tr>
+            `).join('') || '<tr><td colspan="7">कोई बकाया नहीं 🎉</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function renderEmployees() {
+    const list = await api('/api/employees');
+    document.getElementById('mainContent').innerHTML = `
+      <div class="section-header">
+        <div class="section-title">कर्मचारी प्रबंधन</div>
+        <button class="btn-primary" style="width:auto;" onclick="openEmployeeModal()">+ नया कर्मचारी बनाएं</button>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>नाम</th><th>Username (ID)</th><th>फोन</th><th>भूमिका</th><th>स्थिति</th><th>कार्य</th></tr></thead>
+          <tbody>
+            ${list.map(u => `
+              <tr>
+                <td><b>${u.full_name}</b></td>
+                <td>${u.username}</td>
+                <td>${u.phone || '-'}</td>
+                <td>${u.role === 'admin' ? '👑 Admin' : '👤 Employee'}</td>
+                <td><span class="badge ${u.is_active ? 'badge-green' : 'badge-red'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
+                <td>${u.role === 'employee' ? `<button class="btn-danger btn-sm" onclick="deleteEmployee(${u.id})">हटाएं</button>` : 'मालिक'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function openEmployeeModal() {
+    openModal(`
+      <div class="modal-title">नया कर्मचारी (Employee ID/Password)</div>
+      <form id="empForm">
+        <label>कर्मचारी का नाम *</label>
+        <input type="text" id="empName" required />
+        <label>Username (ID) *</label>
+        <input type="text" id="empUsername" placeholder="जैसे: RAHUL01" required />
+        <label>Password *</label>
+        <input type="text" id="empPassword" placeholder="जैसे: RAHUL@123" required />
+        <label>मोबाइल नंबर</label>
+        <input type="text" id="empPhone" />
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal()">रद्द करें</button>
+          <button type="submit" class="btn-primary" style="width:auto;margin-top:0;">बनाएं</button>
+        </div>
+      </form>
+    `);
+    document.getElementById('empForm').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/employees', {
+          method: 'POST',
+          body: JSON.stringify({
+            full_name: document.getElementById('empName').value,
+            username: document.getElementById('empUsername').value,
+            password: document.getElementById('empPassword').value,
+            phone: document.getElementById('empPhone').value
+          })
+        });
+        closeModal();
+        switchTab('employees');
+      } catch (err) { alert(err.message); }
+    };
+  }
+
+  async function deleteEmployee(id) {
+    if (!confirm('क्या आप इस कर्मचारी को हटाना चाहते हैं?')) return;
+    await api('/api/employees/' + id, { method: 'DELETE' });
+    switchTab('employees');
+  }
+
+  async function renderSettings() {
+    const s = await api('/api/settings');
+    document.getElementById('mainContent').innerHTML = `
+      <div class="section-header"><div class="section-title">एजेंसी सेटिंग्स व SMS</div></div>
+      <div class="card" style="max-width:600px;">
+        <form id="settingsForm">
+          <label>एजेंसी का नाम</label>
+          <input type="text" id="sAgency" value="${s.agency_name}" />
+          <label>मालिक का नाम</label>
+          <input type="text" id="sOwner" value="${s.owner_name}" />
+          <label>SMS Sender ID</label>
+          <input type="text" id="sSmsId" value="${s.sms_sender_id || ''}" />
+          <label>लेट फीस (%)</label>
+          <input type="number" id="sLateFee" value="${s.late_fee_percent || 0}" />
+          <label style="margin-top:14px;">
+            <input type="checkbox" id="sSmsEnabled" ${s.sms_enabled ? 'checked' : ''} style="width:auto;margin-right:6px;" />
+            SMS सूचना चालू रखें
+          </label>
+          <button type="submit" class="btn-primary">सेटिंग्स सेव करें</button>
+        </form>
+      </div>
+    `;
+    document.getElementById('settingsForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await api('/api/settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+          agency_name: document.getElementById('sAgency').value,
+          owner_name: document.getElementById('sOwner').value,
+          sms_sender_id: document.getElementById('sSmsId').value,
+          late_fee_percent: Number(document.getElementById('sLateFee').value),
+          sms_enabled: document.getElementById('sSmsEnabled').checked
+        })
+      });
+      alert('✅ सेटिंग्स सेव हो गईं!');
+    };
+  }
+
+  function openModal(html) {
+    document.getElementById('modalBox').innerHTML = html;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+  }
+
+  if (token && currentUser) {
+    api('/api/auth/me').then(() => showApp()).catch(() => {
+      localStorage.removeItem('rfs_token');
+      localStorage.removeItem('rfs_user');
+    });
+  }
+</script>
+</body>
+</html>
